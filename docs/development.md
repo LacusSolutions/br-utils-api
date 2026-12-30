@@ -22,7 +22,7 @@ There is no type-check script. Running `bunx tsc --noEmit` currently fails becau
 
 - `eslint.config.mjs` uses the shared `eslint-config-any` node preset through `defineConfig`.
 - `bun run lint` targets `api/` only; static files in `public/` are not linted.
-- Prettier is installed as a dev dependency, but the repository has no Prettier config or standalone formatting script.
+- Prettier is pulled in by `eslint-config-any` and used by the ESLint formatting rules. The repository has no separate Prettier config or formatting script.
 - `.gitattributes` normalizes text files to LF and marks images as binary.
 
 ## Git hooks and commits
