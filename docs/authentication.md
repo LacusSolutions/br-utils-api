@@ -40,5 +40,5 @@ curl -H "Authorization: Bearer $API_TOKEN" \
 A successful response is:
 
 ```json
-{ "result": false }
+{ "result": true }
 ```
