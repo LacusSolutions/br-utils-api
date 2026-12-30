@@ -1,0 +1,547 @@
+openapi: 3.0.3
+
+info:
+  title: BR Utils API
+  version: v2
+  contact:
+    name: Julio L. Muller
+    url: https://github.com/juliolmuller
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://br-utils-api.vercel.app
+    description: Production server
+  - url: http://localhost:3000
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: CPF
+    description: Operations related to CPF (Individual Taxpayer Registry)
+  - name: CNPJ
+    description: Operations related to CNPJ (National Registry of Legal Entities)
+
+paths:
+  /api/v2/cpf/gen:
+    get:
+      summary: Generate CPF
+      description: |
+        Generates a random valid CPF.
+
+        **Optional parameters:**
+        - `prefix`: Prefix for the CPF (maximum 9 digits)
+        - `format`: Whether to return formatted (true/false)
+      operationId: generateCpf
+      tags:
+        - CPF
+      parameters:
+        - name: prefix
+          in: query
+          description: Prefix for the CPF (maximum 9 digits)
+          required: false
+          schema:
+            type: string
+            pattern: '^[0-9]{1,9}$'
+            example: "123456789"
+        - name: format
+          in: query
+          description: Whether to return the CPF formatted
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: true
+      responses:
+        '200':
+          description: CPF generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+                    description: Generated CPF
+                    example: "12345678909"
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v2/cpf/val/{cpf}:
+    get:
+      summary: Validate CPF
+      description: |
+        Validates if a CPF is valid according to the official Brazilian algorithm.
+
+        The CPF can be provided with or without formatting.
+      operationId: validateCpf
+      tags:
+        - CPF
+      parameters:
+        - name: cpf
+          in: path
+          description: CPF to be validated
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9]{11}$|^[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}$'
+            example: "12345678909"
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: boolean
+                    description: true if the CPF is valid, false otherwise
+                    example: true
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v2/cpf/fmt/{cpf}:
+    get:
+      summary: Format CPF
+      description: |
+        Formats a CPF with customizable formatting options.
+
+        **Formatting options:**
+        - Customizable delimiters (dot, dash)
+        - Special character escaping
+        - URL encoding of the formatted output
+        - Digit hiding with custom character
+        - Range of digits to hide
+      operationId: formatCpf
+      tags:
+        - CPF
+      parameters:
+        - name: cpf
+          in: path
+          description: CPF to be formatted
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9]{11}$|^[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}$'
+            example: "12345678909"
+        - name: dot_key
+          in: query
+          description: Character to separate the first 3 digits
+          required: false
+          schema:
+            type: string
+            default: "."
+            example: "."
+        - name: dash_key
+          in: query
+          description: Character to separate the last 2 digits
+          required: false
+          schema:
+            type: string
+            default: "-"
+            example: "-"
+        - name: escape
+          in: query
+          description: Whether to escape special characters
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: false
+        - name: encode
+          in: query
+          description: Whether to URL-encode the formatted output
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: false
+        - name: hidden
+          in: query
+          description: Whether to hide part of the CPF
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: true
+        - name: hidden_key
+          in: query
+          description: Character to hide digits
+          required: false
+          schema:
+            type: string
+            default: "*"
+            example: "*"
+        - name: hidden_start
+          in: query
+          description: Initial position to hide (0-indexed). Used only when `hidden` is `true`.
+          required: false
+          schema:
+            type: string
+            default: "3"
+            example: "3"
+        - name: hidden_end
+          in: query
+          description: Final position to hide (0-indexed). Used only when `hidden` is `true`.
+          required: false
+          schema:
+            type: string
+            default: "10"
+            example: "10"
+      responses:
+        '200':
+          description: CPF formatted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+                    description: Formatted CPF
+                    example: "123.456.789-09"
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation error for an invalid CPF or invalid formatting options
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid CPF format"
+                required:
+                  - error
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v2/cnpj/gen:
+    get:
+      summary: Generate CNPJ
+      description: |
+        Generates a random valid CNPJ.
+
+        **Optional parameters:**
+        - `prefix`: Prefix for the CNPJ (1-12 alphanumeric characters)
+        - `format`: Whether to return formatted (true/false)
+        - `type`: Character set for the generated CNPJ (`numeric`, `alphabetic`, or `alphanumeric`; default `alphanumeric`)
+      operationId: generateCnpj
+      tags:
+        - CNPJ
+      parameters:
+        - name: prefix
+          in: query
+          description: Prefix for the CNPJ (1-12 alphanumeric characters; numeric mode strips non-digits)
+          required: false
+          schema:
+            type: string
+            pattern: '^[0-9A-Za-z]{1,12}$'
+            example: "123456780001"
+        - name: format
+          in: query
+          description: Whether to return the CNPJ formatted
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: true
+        - name: type
+          in: query
+          description: Character set for the generated CNPJ. Defaults to alphanumeric in v2; use numeric or alphabetic to restrict the generated characters.
+          required: false
+          schema:
+            type: string
+            enum:
+              - numeric
+              - alphabetic
+              - alphanumeric
+            default: "alphanumeric"
+            example: "numeric"
+      responses:
+        '200':
+          description: CNPJ generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+                    description: Generated CNPJ
+                    example: "AB123CDE000155"
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v2/cnpj/val/{cnpj}:
+    get:
+      summary: Validate CNPJ
+      description: |
+        Validates if a CNPJ is valid according to the official Brazilian algorithm.
+
+        The CNPJ can be provided with or without formatting. Validation defaults to alphanumeric mode; pass `type=numeric` to restrict validation to digits.
+      operationId: validateCnpj
+      tags:
+        - CNPJ
+      parameters:
+        - name: cnpj
+          in: path
+          description: CNPJ to be validated. Alphanumeric mode accepts digits and letters; numeric mode accepts digits only.
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9A-Za-z]{12}[0-9]{2}$|^[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2}$'
+            example: "12ABC34501DE35"
+        - name: type
+          in: query
+          description: Validation mode. Defaults to alphanumeric in v2; use numeric to restrict validation to digits.
+          required: false
+          schema:
+            type: string
+            enum:
+              - numeric
+              - alphanumeric
+            default: "alphanumeric"
+            example: "numeric"
+        - name: case_sensitive
+          in: query
+          description: Whether letters must match case when validating alphanumeric CNPJs. Defaults to true; set to false to accept lowercase input.
+          required: false
+          schema:
+            type: boolean
+            default: true
+            example: false
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: boolean
+                    description: true if the CNPJ is valid, false otherwise
+                    example: true
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v2/cnpj/fmt/{cnpj}:
+    get:
+      summary: Format CNPJ
+      description: |
+        Formats a numeric or alphanumeric CNPJ with customizable formatting options.
+
+        **Formatting options:**
+        - Customizable delimiters (dot, slash, dash)
+        - Special character escaping
+        - URL encoding of the formatted output
+        - Digit hiding with custom character
+        - Range of digits to hide
+      operationId: formatCnpj
+      tags:
+        - CNPJ
+      parameters:
+        - name: cnpj
+          in: path
+          description: CNPJ to be formatted
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9A-Za-z]{12}[0-9]{2}$|^[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}/[0-9A-Za-z]{4}-[0-9]{2}$'
+            example: "12345678000195"
+        - name: dot_key
+          in: query
+          description: Character to separate the first 2 digits
+          required: false
+          schema:
+            type: string
+            default: "."
+            example: "."
+        - name: slash_key
+          in: query
+          description: Character to separate the middle block
+          required: false
+          schema:
+            type: string
+            default: "/"
+            example: "/"
+        - name: dash_key
+          in: query
+          description: Character to separate the last 2 digits
+          required: false
+          schema:
+            type: string
+            default: "-"
+            example: "-"
+        - name: escape
+          in: query
+          description: Whether to escape special characters
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: false
+        - name: encode
+          in: query
+          description: Whether to URL-encode the formatted output
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: false
+        - name: hidden
+          in: query
+          description: Whether to hide part of the CNPJ
+          required: false
+          schema:
+            type: boolean
+            default: false
+            example: true
+        - name: hidden_key
+          in: query
+          description: Character to hide digits
+          required: false
+          schema:
+            type: string
+            default: "*"
+            example: "*"
+        - name: hidden_start
+          in: query
+          description: Initial position to hide (0-indexed). Used only when `hidden` is `true`.
+          required: false
+          schema:
+            type: string
+            default: "5"
+            example: "5"
+        - name: hidden_end
+          in: query
+          description: Final position to hide (0-indexed). Used only when `hidden` is `true`.
+          required: false
+          schema:
+            type: string
+            default: "13"
+            example: "13"
+      responses:
+        '200':
+          description: CNPJ formatted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: string
+                    description: Formatted CNPJ
+                    example: "12.345.678/0001-95"
+                required:
+                  - result
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Authentication token. Configure the `API_TOKEN` environment variable
+        and include the token in the `Authorization: Bearer <token>` header.
+
+  responses:
+    Unauthorized:
+      description: Authentication token not provided
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Unauthorized"
+            required:
+              - error
+
+    Forbidden:
+      description: Invalid authentication token
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Forbidden"
+            required:
+              - error
+
+    UnprocessableEntity:
+      description: Validation error for invalid input or options
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Invalid type option"
+            required:
+              - error
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Unable to process request"
+            required:
+              - error

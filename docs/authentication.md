@@ -1,6 +1,6 @@
 # Authentication
 
-Every endpoint calls `auth()` from `api/v1/middlewares.ts` before doing any work. The middleware compares a static bearer token with the `API_TOKEN` environment variable.
+Every endpoint calls `auth()` from `api/_shared/middlewares.ts` before doing any work. The middleware compares a static bearer token with the `API_TOKEN` environment variable.
 
 ## Request header
 
@@ -28,17 +28,17 @@ There are no per-route roles or scopes: a valid `API_TOKEN` grants access to eve
 
 `API_TOKEN` is read only from the runtime environment (`process.env.API_TOKEN`) and is not defined in any repository file. Set it in the deployment environment, and in your local environment when running the handlers by other means. Never commit a real token.
 
-The Swagger UI page at `public/` wires the `BearerAuth` security scheme from `public/v1.openapi.yaml` and shows a tip pointing to `API_TOKEN` in the Swagger authorize dialog.
+The Swagger UI page at `public/` wires the `BearerAuth` security scheme from the selected spec (`public/v1.openapi.yaml` or `public/v2.openapi.yaml`) and shows a tip pointing to `API_TOKEN` in the Swagger authorize dialog.
 
 ## Example
 
 ```bash
 curl -H "Authorization: Bearer $API_TOKEN" \
-  https://br-utils-api.vercel.app/api/v1/cpf/val/12345678901
+  https://br-utils-api.vercel.app/api/v1/cpf/val/12345678909
 ```
 
 A successful response is:
 
 ```json
-{ "result": false }
+{ "result": true }
 ```

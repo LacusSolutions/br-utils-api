@@ -1,8 +1,47 @@
 'use strict';
 
+const API_VERSIONS = ['v1', 'v2'];
+
 window.onload = function () {
+  const params = new URLSearchParams(window.location.search);
+  const requestedVersion = params.get('version');
+  const version = API_VERSIONS.includes(requestedVersion)
+    ? requestedVersion
+    : API_VERSIONS[API_VERSIONS.length - 1];
+  const specUrl = `./${version}.openapi.yaml`;
+
+  document.querySelectorAll('.version-link').forEach(function (link) {
+    const isActive = link.dataset.version === version;
+
+    link.classList.toggle('is-active', isActive);
+
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+
+  fetch(specUrl)
+    .then(function (response) {
+      return response.text();
+    })
+    .then(function (spec) {
+      const match = spec.match(/^info:[\s\S]+?^\s{2}version:\s*['"]?([^'"\s]+)/m);
+      const badge = document.getElementById('api-version');
+
+      if (badge) {
+        badge.textContent = match ? match[1] : version;
+      }
+    })
+    .catch(function () {
+      const badge = document.getElementById('api-version');
+
+      if (badge) {
+        badge.textContent = version;
+      }
+    });
+
   window.ui = SwaggerUIBundle({
-    url: './v1.openapi.yaml',
+    url: specUrl,
     dom_id: '#swagger-ui',
     queryConfigEnabled: true,
     tryItOutEnabled: true,
