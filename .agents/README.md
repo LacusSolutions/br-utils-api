@@ -25,7 +25,7 @@ When instructions conflict, the more specific scope wins:
 | ---- | ---- | -------- |
 | `architecture` | [`architecture.md`](architecture.md) | Adding or changing handlers, middleware, response envelopes, or error mapping |
 | `endpoints` | [`endpoints.md`](endpoints.md) | Touching a CPF or CNPJ route, its query parameters, defaults, or status codes |
-| `openapi` | [`openapi.md`](openapi.md) | Editing `public/v1.openapi.yaml` or the Swagger UI assets in `public/` |
+| `openapi` | [`openapi.md`](openapi.md) | Editing `public/v1.openapi.yaml`, `public/v2.openapi.yaml`, or the Swagger UI assets in `public/` |
 | `development` | [`development.md`](development.md) | Running lint, type-check, hooks, or preparing a commit |
 | `ci-release` | [`ci-release.md`](ci-release.md) | Editing `.github/workflows/`, release configuration, or checking what CI does |
 | `dependencies` | [`dependencies.md`](dependencies.md) | Adding or updating `br-utils` or any other dependency |

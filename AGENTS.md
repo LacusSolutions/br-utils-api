@@ -37,18 +37,21 @@ There is no test framework, test script, or test file in the repository. Do not 
 ## Project structure
 
 ```text
-api/v1/
-  middlewares.ts          # middlewareChain and auth()
-  cpf/{fmt/[cpf].ts,gen.ts,val/[cpf].ts}
-  cnpj/{fmt/[cnpj].ts,gen.ts,val/[cnpj].ts}
+api/
+  _shared/                # middleware, query/format parsing, shared handlers
+  v1/cpf/..., v1/cnpj/... # thin route wrappers with v1 defaults (numeric CNPJ)
+  v2/cpf/..., v2/cnpj/... # thin route wrappers with v2 defaults (alphanumeric CNPJ)
 public/
-  index.html              # Swagger UI page
-  scripts/index.js        # Swagger UI bootstrap
+  index.html              # version-aware Swagger UI page
+  scripts/index.js        # Swagger UI bootstrap and version selection
   styles/index.css
-  v1.openapi.yaml         # OpenAPI 3.0.3 spec
+  v1.openapi.yaml         # OpenAPI 3.0.3 spec for v1
+  v2.openapi.yaml         # OpenAPI 3.0.3 spec for v2
 docs/                     # human contributor guides
 .agents/                  # agent harness catalog and files
 ```
+
+Route files delegate to shared handlers in `api/_shared/handlers/`. Shared middleware lives in `api/_shared/middlewares.ts`; shared query parsing lives in `api/_shared/query-params.ts` and `api/_shared/format-params.ts`.
 
 Handlers follow Vercel file-system routing. `[cpf].ts` and `[cnpj].ts` are path parameters. There is no `vercel.json`, no framework, and no build step.
 
@@ -57,9 +60,9 @@ Handlers follow Vercel file-system routing. `[cpf].ts` and `[cnpj].ts` are path 
 - Every handler exports `async function GET(request: Request): Promise<Response>` and calls `await middlewareChain(request, auth())` before reading input.
 - Authentication uses a static bearer token compared with `process.env.API_TOKEN`. Missing token returns 401; wrong token returns 403. Never put a token in the repository.
 - Handlers delegate CPF and CNPJ logic to the named `cpfUtils` and `cnpjUtils` instances from the `br-utils` npm package (v3). Do not reimplement document algorithms.
-- CNPJ endpoints default to `type: 'numeric'`. `/cnpj/gen` and `/cnpj/val` accept opt-in `type` values (`numeric` is the default), `/cnpj/val` accepts `case_sensitive`, and `/cnpj/fmt` stays numeric-only by stripping non-digits. Format endpoints accept `encode`. A fully alphanumeric default contract belongs to a future API v2.
+- v1 keeps numeric CNPJ defaults: `/api/v1/cnpj/gen` and `/api/v1/cnpj/val` default to `type: 'numeric'`, and `/api/v1/cnpj/fmt` strips non-digits. v2 exposes alphanumeric-first defaults: `/api/v2/cnpj/gen` and `/api/v2/cnpj/val` default to `type: 'alphanumeric'`, and `/api/v2/cnpj/fmt` accepts alphanumeric input and returns `422` for formatting failures. Both versions accept `encode`, `type`, and `case_sensitive` query options as documented in their specs.
 - Success responses use `{ "result": ... }`; error responses use `{ "error": "..." }`.
-- Keep `public/v1.openapi.yaml`, the handlers, and `docs/endpoints.md` aligned for any contract change.
+- Keep both OpenAPI specs (`public/v1.openapi.yaml`, `public/v2.openapi.yaml`), the shared handlers, and `docs/endpoints.md` aligned for any contract change. The Swagger page at `public/index.html` selects a version with `?version=v1|v2` (default `v2`) and renders its badge from the spec's `info.version`.
 - Do not edit the `version` field in `package.json` or run `bun run release`. Semantic-release owns versions and runs on pushes to `main`.
 - Follow Conventional Commits. Husky runs lint-staged on pre-commit and commitlint on `commit-msg`. Do not bypass hooks without a reason.
 - Never install a new dependency without asking the user first.
@@ -85,10 +88,13 @@ Human guides live under [`docs/`](docs/README.md): architecture, authentication,
 | ------- | ---- |
 | Agent harnesses | `.agents/` |
 | Human contributor guides | `docs/` |
-| HTTP handlers | `api/v1/` |
-| Middleware and auth | `api/v1/middlewares.ts` |
-| OpenAPI specification | `public/v1.openapi.yaml` |
+| HTTP handlers | `api/_shared/handlers/` with route wrappers in `api/v1/` and `api/v2/` |
+| Middleware and auth | `api/_shared/middlewares.ts` |
+| OpenAPI specifications | `public/v1.openapi.yaml`, `public/v2.openapi.yaml` |
 | Swagger UI page | `public/index.html`, `public/scripts/index.js` |
+| Shared API code | `api/_shared/` |
+| API v1 routes | `api/v1/` |
+| API v2 routes | `api/v2/` |
 | Lint config | `eslint.config.mjs` |
 | TypeScript config | `tsconfig.json` |
 | Commit and release config | `.commitlintrc`, `.lintstagedrc`, `.releaserc` |

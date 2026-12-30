@@ -1,6 +1,6 @@
 # br-utils-api
 
-HTTP API for Brazilian CPF and CNPJ utilities, served as Vercel serverless functions. It exposes format, generate, and validate endpoints under `/api/v1/` backed by the [`br-utils`](https://www.npmjs.com/package/br-utils) npm package, with a bundled OpenAPI specification and Swagger UI page.
+HTTP API for Brazilian CPF and CNPJ utilities, served as Vercel serverless functions. It exposes format, generate, and validate endpoints under `/api/v1/` and `/api/v2/` backed by the [`br-utils`](https://www.npmjs.com/package/br-utils) npm package, with bundled OpenAPI specifications and a version-aware Swagger UI page.
 
 ## Documentation
 
@@ -21,4 +21,4 @@ bun install
 bun run lint
 ```
 
-The service requires the `API_TOKEN` environment variable at runtime. API documentation is served from `public/`, and the OpenAPI contract is `public/v1.openapi.yaml`.
+The service requires the `API_TOKEN` environment variable at runtime. API documentation is served from `public/`; select a version with `?version=v1` or `?version=v2` (default `v2`). The OpenAPI contracts are `public/v1.openapi.yaml` and `public/v2.openapi.yaml`.

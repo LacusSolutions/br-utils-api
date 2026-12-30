@@ -1,10 +1,10 @@
 # Endpoints
 
-All endpoints are `GET` requests under `/api/v1/`. They require a Bearer token (see [Authentication](authentication.md)) and return JSON. Successful responses wrap the value in `{ "result": ... }`; errors wrap a message in `{ "error": "..." }`.
+All endpoints are `GET` requests under `/api/v1/` or `/api/v2/`. They require a Bearer token (see [Authentication](authentication.md)) and return JSON. Successful responses wrap the value in `{ "result": ... }`; errors wrap a message in `{ "error": "..." }`.
 
 The OpenAPI servers are `https://br-utils-api.vercel.app` (production) and `http://localhost:3000` (local).
 
-## CPF
+## CPF (v1 and v2)
 
 | Endpoint | Purpose | Query parameters | Success response | Error statuses |
 | -------- | ------- | ---------------- | ---------------- | -------------- |
@@ -27,7 +27,7 @@ Format parameters and defaults:
 
 An invalid CPF or invalid formatting option on the format endpoint raises a `CpfFormatterException` or `CpfFormatterTypeError`. The `onFail` callback rethrows the formatter exception, and the handler maps both error families to `422` with the exception message in `error`.
 
-## CNPJ
+## CNPJ (v1)
 
 | Endpoint | Purpose | Query parameters | Success response | Error statuses |
 | -------- | ------- | ---------------- | ---------------- | -------------- |
@@ -59,15 +59,29 @@ Format parameters and defaults:
 | `hidden_start` | `5` | Passed to `hiddenStart` as an integer |
 | `hidden_end` | `13` | Passed to `hiddenEnd` as an integer |
 
-The CNPJ format handler strips non-digits from the path value and uses the same `onFail` callback that rethrows the formatter exception. Its catch block handles only `Response` objects, so an invalid CNPJ returns `500` with `{ "error": "Unable to format CNPJ." }`. The OpenAPI spec does not list a `422` response for this route.
+The CNPJ format handler strips non-digits from the path value and uses the same `onFail` callback that rethrows the formatter exception. Its catch block handles only `Response` objects, so an invalid CNPJ returns `500` with `{ "error": "Unable to format CNPJ." }`. The v1 OpenAPI spec does not list a `422` response for this route.
+
+## API v2
+
+`/api/v2/` mirrors the six v1 routes with alphanumeric-first CNPJ defaults:
+
+| Endpoint | Difference from v1 |
+| -------- | ------------------ |
+| `GET /api/v2/cpf/*` | Same behavior and options as v1 |
+| `GET /api/v2/cnpj/gen` | Defaults to `type=alphanumeric`; `type` accepts `numeric`, `alphabetic`, or `alphanumeric` |
+| `GET /api/v2/cnpj/val/{cnpj}` | Defaults to `type=alphanumeric`; `type` accepts `numeric` or `alphanumeric`; `case_sensitive` defaults to `true` |
+| `GET /api/v2/cnpj/fmt/{cnpj}` | Accepts numeric or alphanumeric CNPJs without stripping letters; returns `422` for invalid input or invalid formatting options |
+
+v2 keeps the same query parameter names, response envelopes, Bearer authentication, and `encode` support as v1. Invalid `type` values return `422`.
 
 ## Input handling notes
 
 - Path parameters are read from the last path segment of `new URL(request.url).pathname` and decoded with `decodeURIComponent`.
 - Boolean query values are parsed by `flagParam`: a value is true only when it is exactly `true`, and false otherwise. Omitted values use their documented default, which is `false` for `escape`, `hidden`, `encode`, and `format`, and `true` for `case_sensitive`.
-- The CPF format handler resolves `hidden_start` and `hidden_end` with `??`, so an empty value is preserved and `parseInt('')` yields `NaN`. The CNPJ format handler uses `||`, so an empty value falls back to the default.
+- The CPF format handler and v2 CNPJ format handler resolve `hidden_start` and `hidden_end` with `??`, so an empty value is preserved and `parseInt('')` yields `NaN`. The v1 CNPJ format handler uses `||`, so an empty value falls back to the default.
 - Handlers do not validate input patterns from the OpenAPI schema. The OpenAPI document describes numeric CPF and CNPJ patterns, while the runtime delegates input validation to `br-utils`.
-- The CNPJ endpoints default to `br-utils` v3 numeric mode. `cnpj/gen` and `cnpj/val` accept an opt-in `type` parameter, defaulting to `numeric`. In numeric mode, generator prefixes have non-digits stripped and validators strip non-digits. With `type=alphanumeric` or `type=alphabetic` on generation, prefixes keep alphanumeric characters through `br-utils`. `cnpj/fmt` remains numeric-only and strips non-digits, so alphanumeric values fail formatting with `500`. A fully alphanumeric default contract belongs to a future API v2.
+- v1 CNPJ endpoints default to `br-utils` v3 numeric mode. `cnpj/gen` and `cnpj/val` accept a `type` parameter defaulting to `numeric`. In numeric mode, generator prefixes have non-digits stripped and validators strip non-digits. With `type=alphanumeric` or `type=alphabetic` on generation, prefixes keep alphanumeric characters through `br-utils`. v1 `cnpj/fmt` remains numeric-only and strips non-digits, so alphanumeric values fail formatting with `500`.
+- v2 CNPJ endpoints default to `type=alphanumeric` for generation and validation, and v2 `cnpj/fmt` passes alphanumeric input through to br-utils. Formatting failures map to `422`.
 - Error statuses 401 and 403 come from the shared auth middleware (see [Authentication](authentication.md)). The 500 fallback message names the operation, for example `Unable to validate CPF.`.
 
 ## Examples

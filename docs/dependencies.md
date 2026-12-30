@@ -10,7 +10,7 @@ The project uses Bun and commits `bun.lock`. Do not edit the lockfile by hand; u
 
 Handlers call the high-level `br-utils` API instead of internal packages such as `@lacussoft/cpf-val`. Version 3 removed the standalone `cpf` and `cnpj` named exports and flattened formatter options, so handlers use `cpfUtils` and `cnpjUtils`, options such as `dotKey`, `dashKey`, `slashKey`, `hiddenStart`, and `hiddenEnd`, and the `onFail(value, exception)` callback signature.
 
-CNPJ endpoints default to `type: 'numeric'` for `generate` and `isValid`, while accepting opt-in `type` and `case_sensitive` values from the v3 API. `cnpj/fmt` stays numeric-only and strips non-digits. br-utils v3 defaults to alphanumeric CNPJ, but the v1 API keeps numeric as its default and reserves a fully alphanumeric contract for v2. When `br-utils` changes its public API, verify that the handlers in `api/v1/` still work and pass `bun run lint`. The existing `tsconfig.json` type setup is incomplete, so `tsc --noEmit` is not a working check right now (see [Development](development.md)).
+v1 CNPJ endpoints default to `type: 'numeric'` for `generate` and `isValid` and keep `cnpj/fmt` numeric-only, while accepting opt-in `type` and `case_sensitive` values from the v3 API. v2 CNPJ endpoints default to `type: 'alphanumeric'` and accept alphanumeric values in `cnpj/fmt`. When `br-utils` changes its public API, verify that the shared handlers in `api/_shared/handlers/` and their version wrappers still work and pass `bun run lint`. The existing `tsconfig.json` type setup is incomplete, so `tsc --noEmit` is not a working check right now (see [Development](development.md)).
 
 ## Dev tooling
 
