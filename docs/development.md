@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- Bun, used for dependency installation, scripts, and hooks (`bun.lock` is committed).
+- Node.js `>=26.13` (`.nvmrc` pins `26`) for `semantic-release` and tooling.
+- Bun `>=1.4.0` (`.bun-version` pins `1.4.x`), used for dependency installation, scripts, and hooks (`bun.lock` is committed).
 - No test framework is configured and there are no test files. `package.json` has no `test` or `type-check` script.
 
 ## Install and scripts

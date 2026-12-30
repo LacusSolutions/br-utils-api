@@ -20,7 +20,7 @@ Handlers call the high-level `br-utils` API instead of internal packages such as
 | `prettier` | Formatter bundled through `eslint-config-any`; there is no separate config or script in this repo |
 | `husky`, `lint-staged` | Local Git hooks |
 | `@commitlint/*`, `@commitlint/config-conventional`, `@commitlint/prompt-cli` | Conventional Commit validation and `bun run commit` |
-| `@semantic-release/*`, `conventional-changelog-conventionalcommits` | Automated release and release notes |
+| `semantic-release`, `@semantic-release/*`, `conventional-changelog-conventionalcommits` | Automated release and release notes |
 
 ## Adding a dependency
 

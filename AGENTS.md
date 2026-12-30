@@ -19,7 +19,7 @@ Read the matching harness in full before making changes.
 
 ## Runtime and package manager
 
-The project is a TypeScript ES module service (`"type": "module"`) deployed as Vercel serverless functions using the Web `Request` and `Response` APIs. The package is private (`@br-utils/api`).
+The project is a TypeScript ES module service (`"type": "module"`) deployed as Vercel serverless functions using the Web `Request` and `Response` APIs. The package is private (`@br-utils/api`). Release tooling requires Node 26 (`.nvmrc`) and Bun 1.4 (`.bun-version`).
 
 Use **Bun** for dependency installation, scripts, and hooks. `bun.lock` is committed. Do not switch to npm, pnpm, or yarn.
 
