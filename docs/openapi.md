@@ -13,6 +13,8 @@ The repository ships an OpenAPI 3.0.3 specification and a static Swagger UI page
 - Paths for the six endpoints under `/api/v1/{cpf,cnpj}/{gen,val,fmt}`.
 - Shared responses `Unauthorized`, `Forbidden`, and `InternalServerError` under `components.responses`.
 
+The CNPJ generator and validator paths document `type` as an opt-in query parameter with `numeric` as the default. `cnpj/fmt` remains numeric-only and strips non-digits. The handlers keep br-utils v3 alphanumeric support opt-in for v1; a fully alphanumeric default contract belongs to a future v2.
+
 Keep the spec aligned with the handlers. When a handler gains a parameter, changes a default, or adds a status code, update the matching path in `public/v1.openapi.yaml`. The CPF format route currently lists a `422` response, while the CNPJ format route lists only `401`, `403`, and `500`.
 
 ## Swagger UI

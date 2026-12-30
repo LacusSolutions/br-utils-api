@@ -1,4 +1,4 @@
-import { cpf as cpfUtils } from 'br-utils';
+import { cpfUtils } from 'br-utils';
 
 import { auth, middlewareChain } from '../../middlewares.js';
 

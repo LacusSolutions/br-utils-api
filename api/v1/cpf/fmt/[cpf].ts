@@ -1,6 +1,7 @@
-import { cpf as cpfUtils } from 'br-utils';
+import { CpfFormatterException, CpfFormatterTypeError, cpfUtils } from 'br-utils';
 
 import { auth, middlewareChain } from '../../middlewares.js';
+import { flagParam } from '../../query-params.js';
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -11,25 +12,23 @@ export async function GET(request: Request): Promise<Response> {
     const cpfValue = decodeURIComponent(rawCpfValue);
     const dotKey = searchParams.get('dot_key') ?? '.';
     const dashKey = searchParams.get('dash_key') ?? '-';
-    const escape = searchParams.get('escape') === 'true';
-    const hidden = searchParams.get('hidden') === 'true';
+    const encode = flagParam(searchParams, 'encode');
+    const escape = flagParam(searchParams, 'escape');
+    const hidden = flagParam(searchParams, 'hidden');
     const hiddenKey = searchParams.get('hidden_key') ?? '*';
     const hiddenStart = searchParams.get('hidden_start') ?? '3';
     const hiddenEnd = searchParams.get('hidden_end') ?? '10';
     const result = cpfUtils.format(cpfValue, {
-      delimiters: {
-        dot: dotKey,
-        dash: dashKey,
-      },
+      dotKey,
+      dashKey,
+      encode,
       escape,
       hidden,
       hiddenKey,
-      hiddenRange: {
-        start: parseInt(hiddenStart),
-        end: parseInt(hiddenEnd),
-      },
-      onFail() {
-        throw new TypeError();
+      hiddenStart: parseInt(hiddenStart),
+      hiddenEnd: parseInt(hiddenEnd),
+      onFail(_value, error) {
+        throw error;
       },
     });
 
@@ -39,7 +38,7 @@ export async function GET(request: Request): Promise<Response> {
       return error;
     }
 
-    if (error instanceof TypeError) {
+    if (error instanceof CpfFormatterException || error instanceof CpfFormatterTypeError) {
       return Response.json({ error: error.message }, { status: 422 });
     }
 

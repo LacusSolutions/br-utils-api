@@ -19,7 +19,8 @@ Reference material (request lifecycle, error table, module format) is in [Archit
 - Call `await middlewareChain(request, auth())` before reading path or query input.
 - Keep middleware as `(request: Request) => Promise<void>`. Authentication failures throw a `Response`; handlers must return any caught `Response` before mapping other errors.
 - Read path parameters from the last segment of `new URL(request.url).pathname` and decode with `decodeURIComponent`.
-- Delegate document logic to the `cpf` or `cnpj` aggregator imported from `br-utils`. Do not reimplement CPF or CNPJ algorithms.
+- Parse boolean and enum query options through `api/v1/query-params.ts` (`flagParam`, `enumParam`) so defaults and invalid-value behavior stay consistent.
+- Delegate document logic to `cpfUtils` or `cnpjUtils` from `br-utils`. Do not reimplement CPF or CNPJ algorithms. Formatter options are flat (`dotKey`, `dashKey`, `slashKey`, `hiddenStart`, `hiddenEnd`) and `onFail` receives `(value, exception)`.
 - Preserve the response envelopes: `{ result }` for success and `{ error }` for failure. Use `Response.json`.
 - Local imports use `.js` extensions, for example `../../middlewares.js`.
 - The repository has no test suite. Validate changes with `bun run lint`, and document behavior changes in `docs/` and `public/v1.openapi.yaml`. `tsc --noEmit` currently fails on the existing `tsconfig.json` type setup; do not rely on it as a gate.

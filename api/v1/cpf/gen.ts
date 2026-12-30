@@ -1,6 +1,7 @@
-import { cpf as cpfUtils } from 'br-utils';
+import { cpfUtils } from 'br-utils';
 
 import { auth, middlewareChain } from '../middlewares.js';
+import { flagParam } from '../query-params.js';
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -8,7 +9,7 @@ export async function GET(request: Request): Promise<Response> {
 
     const { searchParams } = new URL(request.url);
     const prefix = searchParams.get('prefix') || undefined;
-    const format = searchParams.get('format') === 'true';
+    const format = flagParam(searchParams, 'format');
     const result = cpfUtils.generate({
       prefix,
       format,

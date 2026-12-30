@@ -56,7 +56,8 @@ Handlers follow Vercel file-system routing. `[cpf].ts` and `[cnpj].ts` are path 
 
 - Every handler exports `async function GET(request: Request): Promise<Response>` and calls `await middlewareChain(request, auth())` before reading input.
 - Authentication uses a static bearer token compared with `process.env.API_TOKEN`. Missing token returns 401; wrong token returns 403. Never put a token in the repository.
-- Handlers delegate CPF and CNPJ logic to the `cpf` and `cnpj` aggregators from the `br-utils` npm package. Do not reimplement document algorithms.
+- Handlers delegate CPF and CNPJ logic to the named `cpfUtils` and `cnpjUtils` instances from the `br-utils` npm package (v3). Do not reimplement document algorithms.
+- CNPJ endpoints default to `type: 'numeric'`. `/cnpj/gen` and `/cnpj/val` accept opt-in `type` values (`numeric` is the default), `/cnpj/val` accepts `case_sensitive`, and `/cnpj/fmt` stays numeric-only by stripping non-digits. Format endpoints accept `encode`. A fully alphanumeric default contract belongs to a future API v2.
 - Success responses use `{ "result": ... }`; error responses use `{ "error": "..." }`.
 - Keep `public/v1.openapi.yaml`, the handlers, and `docs/endpoints.md` aligned for any contract change.
 - Do not edit the `version` field in `package.json` or run `bun run release`. Semantic-release owns versions and runs on pushes to `main`.
