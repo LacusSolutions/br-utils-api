@@ -1,4 +1,9 @@
-import { CpfFormatterException, CpfFormatterTypeError, cpfUtils } from 'br-utils';
+import {
+  CpfFormatterException,
+  CpfFormatterTypeError,
+  CpfGeneratorOptionPrefixInvalidException,
+  cpfUtils,
+} from 'br-utils';
 
 import { parseFormatParams } from '../format-params.js';
 import { auth, middlewareChain } from '../middlewares.js';
@@ -60,6 +65,10 @@ export async function handleCpfGenerate(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof Response) {
       return error;
+    }
+
+    if (error instanceof CpfGeneratorOptionPrefixInvalidException) {
+      return Response.json({ error: error.message }, { status: 422 });
     }
 
     return Response.json({ error: 'Unable to generate CPF.' }, { status: 500 });

@@ -1,4 +1,9 @@
-import { CnpjFormatterException, CnpjFormatterTypeError, cnpjUtils } from 'br-utils';
+import {
+  CnpjFormatterException,
+  CnpjFormatterTypeError,
+  CnpjGeneratorOptionPrefixInvalidException,
+  cnpjUtils,
+} from 'br-utils';
 
 import { parseFormatParams } from '../format-params.js';
 import { auth, middlewareChain } from '../middlewares.js';
@@ -105,6 +110,10 @@ export async function handleCnpjGenerate(
   } catch (error) {
     if (error instanceof Response) {
       return error;
+    }
+
+    if (error instanceof CnpjGeneratorOptionPrefixInvalidException) {
+      return Response.json({ error: error.message }, { status: 422 });
     }
 
     return Response.json({ error: 'Unable to generate CNPJ.' }, { status: 500 });

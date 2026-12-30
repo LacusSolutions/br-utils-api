@@ -34,7 +34,7 @@ The Swagger UI page at `public/` wires the `BearerAuth` security scheme from the
 
 ```bash
 curl -H "Authorization: Bearer $API_TOKEN" \
-  https://br-utils-api.vercel.app/api/v1/cpf/val/12345678901
+  https://br-utils-api.vercel.app/api/v1/cpf/val/12345678909
 ```
 
 A successful response is:

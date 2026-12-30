@@ -49,7 +49,7 @@ The `api/` directory follows Vercel's file-system routing convention: each route
 Every route file exports a handler using the Web `Request` and `Response` APIs:
 
 ```ts
-export function GET(request: Request): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   return handleCpfFormat(request);
 }
 ```
@@ -105,9 +105,10 @@ Authentication details are in [Authentication](authentication.md).
 | Invalid CNPJ or formatting options on `/api/v2/cnpj/fmt/{cnpj}` | 422 | `{ "error": "<formatter exception message>" }` |
 | Invalid CNPJ or formatting options on `/api/v1/cnpj/fmt/{cnpj}` | 500 | `{ "error": "Unable to format CNPJ." }` |
 | Invalid `type` option on `/cnpj/gen` or `/cnpj/val` | 422 | `{ "error": "Invalid type option. Expected one of: ..." }` |
+| Invalid generator prefix on `/cpf/gen` or `/cnpj/gen` | 422 | `{ "error": "<generator exception message>" }` |
 | Any other thrown error | 500 | Endpoint message, such as `{ "error": "Unable to format CPF." }` |
 
-Format handlers pass an `onFail` callback that rethrows the formatter exception. The CPF formatter maps `CpfFormatterException` and `CpfFormatterTypeError` to 422 in both versions. The CNPJ formatter maps the same error families to 422 in v2; v1 keeps its legacy 500 response for CNPJ formatting failures. Validation endpoints do not throw on invalid documents; they return `200` with `{ "result": false }`.
+Format handlers pass an `onFail` callback that rethrows the formatter exception. The CPF formatter maps `CpfFormatterException` and `CpfFormatterTypeError` to 422 in both versions. The CNPJ formatter maps the same error families to 422 in v2; v1 keeps its legacy 500 response for CNPJ formatting failures. Hidden bounds are ignored and replaced by defaults when `hidden` is `false`. The generator handlers map `CpfGeneratorOptionPrefixInvalidException` and `CnpjGeneratorOptionPrefixInvalidException` to 422 with the exception message. Validation endpoints do not throw on invalid documents; they return `200` with `{ "result": false }`.
 
 ## Module format and imports
 

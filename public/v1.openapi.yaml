@@ -66,13 +66,15 @@ paths:
                   result:
                     type: string
                     description: Generated CPF
-                    example: "12345678901"
+                    example: "12345678909"
                 required:
                   - result
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -94,7 +96,7 @@ paths:
           schema:
             type: string
             pattern: '^[0-9]{11}$|^[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}$'
-            example: "12345678901"
+            example: "12345678909"
       responses:
         '200':
           description: Validation result
@@ -139,7 +141,7 @@ paths:
           schema:
             type: string
             pattern: '^[0-9]{11}$|^[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}$'
-            example: "12345678901"
+            example: "12345678909"
         - name: dot_key
           in: query
           description: Character to separate the first 3 digits
@@ -190,7 +192,7 @@ paths:
             example: "*"
         - name: hidden_start
           in: query
-          description: Initial position to hide (0-indexed)
+          description: Initial position to hide (0-indexed). Used only when `hidden` is `true`.
           required: false
           schema:
             type: string
@@ -198,7 +200,7 @@ paths:
             example: "3"
         - name: hidden_end
           in: query
-          description: Final position to hide (0-indexed)
+          description: Final position to hide (0-indexed). Used only when `hidden` is `true`.
           required: false
           schema:
             type: string
@@ -215,7 +217,7 @@ paths:
                   result:
                     type: string
                     description: Formatted CPF
-                    example: "123.456.789-01"
+                    example: "123.456.789-09"
                 required:
                   - result
         '401':
@@ -445,7 +447,7 @@ paths:
             example: "*"
         - name: hidden_start
           in: query
-          description: Initial position to hide (0-indexed)
+          description: Initial position to hide (0-indexed). Used only when `hidden` is `true`.
           required: false
           schema:
             type: string
@@ -453,7 +455,7 @@ paths:
             example: "5"
         - name: hidden_end
           in: query
-          description: Final position to hide (0-indexed)
+          description: Final position to hide (0-indexed). Used only when `hidden` is `true`.
           required: false
           schema:
             type: string
@@ -485,7 +487,6 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
       description: |
         Authentication token. Configure the `API_TOKEN` environment variable
         and include the token in the `Authorization: Bearer <token>` header.

@@ -1,6 +1,6 @@
 import { handleCnpjGenerate } from '../../_shared/handlers/cnpj.js';
 
-export function GET(request: Request): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   return handleCnpjGenerate(request, {
     defaultType: 'numeric',
   });
