@@ -85,6 +85,7 @@ v2 keeps the same query parameter names, response envelopes, Bearer authenticati
 - v1 CNPJ endpoints default to `br-utils` v3 numeric mode. `cnpj/gen` and `cnpj/val` accept a `type` parameter defaulting to `numeric`. In numeric mode, generator prefixes have non-digits stripped and validators strip non-digits. With `type=alphanumeric` or `type=alphabetic` on generation, prefixes keep alphanumeric characters through `br-utils`. v1 `cnpj/fmt` remains numeric-only and strips non-digits, so alphanumeric values fail formatting with `500`.
 - v2 CNPJ endpoints default to `type=alphanumeric` for generation and validation, and v2 `cnpj/fmt` passes alphanumeric input through to br-utils. Formatting failures map to `422`.
 - Error statuses 401 and 403 come from the shared auth middleware (see [Authentication](authentication.md)). The 500 fallback message names the operation, for example `Unable to validate CPF.`.
+- Format and validation endpoints cache successful responses in memory per serverless instance. Repeated identical requests can return the cached response after authentication; errors are never cached. Generation endpoints are not cached because each request returns a new random document. See [Architecture](architecture.md).
 
 ## Examples
 

@@ -23,6 +23,7 @@ The endpoint matrix, query parameter defaults, and status codes are documented i
 - Keep version defaults distinct: v1 uses `type=numeric` for `cnpj/gen` and `cnpj/val` and numeric-only formatting for `cnpj/fmt`; v2 uses `type=alphanumeric` for `cnpj/gen` and `cnpj/val`, accepts alphanumeric input in `cnpj/fmt`, and maps CNPJ formatting errors to `422`. Invalid `type` values return `422` in both versions.
 - Generator handlers map `CpfGeneratorOptionPrefixInvalidException` and `CnpjGeneratorOptionPrefixInvalidException` to `422` with `error.message`; other generator errors fall back to `500`.
 - When `hidden` is `false`, `hidden_start` and `hidden_end` are ignored and defaults are used for every format route. When `hidden` is `true`, the v1 CNPJ format route resolves them with `||`; the CPF routes and v2 CNPJ format route use `??`. Preserve the current resolution unless asked to normalize it.
+- Format and validation handlers cache their `200` responses through `cachedResponse`; generator endpoints must stay uncached because each call returns a new random document. Authentication still runs before the cache lookup.
 - Handlers do not enforce the OpenAPI path patterns. Validation happens inside `br-utils`; CNPJ calls take their default mode from the version wrapper.
 - Update `public/v1.openapi.yaml` and `public/v2.openapi.yaml` for any parameter, default, response, or status change.
 

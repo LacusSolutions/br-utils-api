@@ -5,6 +5,7 @@ import {
   cnpjUtils,
 } from 'br-utils';
 
+import { cachedResponse } from '../cache.js';
 import { parseFormatParams } from '../format-params.js';
 import { auth, middlewareChain } from '../middlewares.js';
 import {
@@ -36,32 +37,45 @@ export async function handleCnpjFormat(
   try {
     await middlewareChain(request, auth());
 
-    const { pathname, searchParams } = new URL(request.url);
-    const rawCnpjValue = pathname.split('/').at(-1) as string;
-    const decodedCnpjValue = decodeURIComponent(rawCnpjValue);
-    const cnpjValue = options.numericOnly ? decodedCnpjValue.replace(/\D/g, '') : decodedCnpjValue;
-    const { dashKey, dotKey, encode, escape, hidden, hiddenEnd, hiddenKey, hiddenStart, slashKey } =
-      parseFormatParams(searchParams, {
+    return await cachedResponse(request, () => {
+      const { pathname, searchParams } = new URL(request.url);
+      const rawCnpjValue = pathname.split('/').at(-1) as string;
+      const decodedCnpjValue = decodeURIComponent(rawCnpjValue);
+      const cnpjValue = options.numericOnly
+        ? decodedCnpjValue.replace(/\D/g, '')
+        : decodedCnpjValue;
+      const {
+        dashKey,
+        dotKey,
+        encode,
+        escape,
+        hidden,
+        hiddenEnd,
+        hiddenKey,
+        hiddenStart,
+        slashKey,
+      } = parseFormatParams(searchParams, {
         hiddenEndDefault: '13',
         hiddenStartDefault: '5',
         useTruthyHiddenFallback: options.useTruthyHiddenFallback,
       });
-    const result = cnpjUtils.format(cnpjValue, {
-      dashKey,
-      dotKey,
-      encode,
-      escape,
-      hidden,
-      hiddenEnd,
-      hiddenKey,
-      hiddenStart,
-      slashKey,
-      onFail(_value, error) {
-        throw error;
-      },
-    });
+      const result = cnpjUtils.format(cnpjValue, {
+        dashKey,
+        dotKey,
+        encode,
+        escape,
+        hidden,
+        hiddenEnd,
+        hiddenKey,
+        hiddenStart,
+        slashKey,
+        onFail(_value, error) {
+          throw error;
+        },
+      });
 
-    return Response.json({ result }, { status: 200 });
+      return Response.json({ result }, { status: 200 });
+    });
   } catch (error) {
     if (error instanceof Response) {
       return error;
@@ -127,24 +141,26 @@ export async function handleCnpjValidate(
   try {
     await middlewareChain(request, auth());
 
-    const { pathname, searchParams } = new URL(request.url);
-    const rawCnpjValue = pathname.split('/').at(-1) as string;
-    const cnpjValue = decodeURIComponent(rawCnpjValue);
-    const type = enumParam(searchParams, 'type', CNPJ_VALIDATOR_TYPES, options.defaultType);
+    return await cachedResponse(request, () => {
+      const { pathname, searchParams } = new URL(request.url);
+      const rawCnpjValue = pathname.split('/').at(-1) as string;
+      const cnpjValue = decodeURIComponent(rawCnpjValue);
+      const type = enumParam(searchParams, 'type', CNPJ_VALIDATOR_TYPES, options.defaultType);
 
-    if (type === null) {
-      return Response.json(
-        {
-          error: `Invalid type option. Expected one of: ${CNPJ_VALIDATOR_TYPES.join(', ')}.`,
-        },
-        { status: 422 },
-      );
-    }
+      if (type === null) {
+        return Response.json(
+          {
+            error: `Invalid type option. Expected one of: ${CNPJ_VALIDATOR_TYPES.join(', ')}.`,
+          },
+          { status: 422 },
+        );
+      }
 
-    const caseSensitive = flagParam(searchParams, 'case_sensitive', true);
-    const result = cnpjUtils.isValid(cnpjValue, { caseSensitive, type });
+      const caseSensitive = flagParam(searchParams, 'case_sensitive', true);
+      const result = cnpjUtils.isValid(cnpjValue, { caseSensitive, type });
 
-    return Response.json({ result }, { status: 200 });
+      return Response.json({ result }, { status: 200 });
+    });
   } catch (error) {
     if (error instanceof Response) {
       return error;
