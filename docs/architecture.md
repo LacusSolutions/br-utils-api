@@ -86,7 +86,7 @@ Format and validation handlers cache successful (`200`) responses in memory thro
 - Each entry expires after five minutes (`CACHE_TTL_MS`). The cache holds at most 500 entries (`CACHE_MAX_ENTRIES`) and evicts the least recently used entry when it is full.
 - Keys are built from the request pathname and query parameters, with query keys sorted so equivalent URLs share an entry. Repeated keys keep their original order.
 - `middlewareChain(request, auth())` runs before the cache lookup, so missing or wrong tokens still receive `401` or `403` even when a response is cached.
-- Only `200` responses are stored. Errors and validation failures are recomputed on every request.
+- Only `200` responses are stored. Non-`200` responses are recomputed on every request. Validation results of `false` are cached.
 - Generation endpoints are not cached because each call must return a new random document.
 
 ## Middlewares
