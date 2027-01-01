@@ -9,6 +9,7 @@ The service exposes two versioned routers, `/api/v1/` and `/api/v2/`. Both call 
 ```text
 api/
   _shared/
+    cache.ts                # in-memory response cache for deterministic routes
     middlewares.ts          # middlewareChain and auth()
     query-params.ts         # flagParam, enumParam, CNPJ type lists
     format-params.ts        # shared formatter query parsing
@@ -77,6 +78,16 @@ export async function handleCpfFormat(request: Request): Promise<Response> {
 3. Generate and format handlers read query parameters from `searchParams`. Boolean and enum options use `api/_shared/query-params.ts` (`flagParam`, `enumParam`), and formatter options use `api/_shared/format-params.ts` (`parseFormatParams`).
 4. Handlers import `cpfUtils` or `cnpjUtils` from `br-utils` and call `format`, `generate`, or `isValid`.
 5. Successful responses use the envelope `{ "result": ... }`. Errors use `{ "error": "..." }`.
+
+## Response caching
+
+Format and validation handlers cache successful (`200`) responses in memory through `cachedResponse` in `api/_shared/cache.ts`. The cache lives in the serverless function instance, so a cold start begins with an empty cache.
+
+- Each entry expires after five minutes (`CACHE_TTL_MS`). The cache holds at most 500 entries (`CACHE_MAX_ENTRIES`) and evicts the least recently used entry when it is full.
+- Keys are built from the request pathname and query parameters, with query keys sorted so equivalent URLs share an entry. Repeated keys keep their original order.
+- `middlewareChain(request, auth())` runs before the cache lookup, so missing or wrong tokens still receive `401` or `403` even when a response is cached.
+- Only `200` responses are stored. Non-`200` responses are recomputed on every request. Validation results of `false` are cached.
+- Generation endpoints are not cached because each call must return a new random document.
 
 ## Middlewares
 
